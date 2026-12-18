@@ -47,29 +47,12 @@ generated static site, so nothing is crawled page by page:
 - The site publishes its subtitles under **CC BY-SA 4.0**: every subtitle is labelled with the
   site's name and every catalog row names the site, the licence and the release page.
 
-### Malayalam Sub's film database (v5.5)
+Only titles with a download button on the site are listed. The site also runs a film database
+(about 7,000 titles with cast and synopses, `/movies/<language>`, `/new`, `/soon`); its entries
+have no subtitle files, so they are deliberately left out of every row (v5.5 had rows for them;
+v5.6 removed them).
 
-The site also runs a film database (about 7,000 titles in 18 languages, 4,800 of them Malayalam)
-with Malayalam synopses. It has no subtitles of its own, but it is browsable, so it gets rows too.
-Each entry is read from the site's static pages (cached 6h) and resolved to an IMDb id the same
-way as the other rows (the title page's IMDb link, checked against Cinemeta, else a Cinemeta
-title+year search). Most entries have no poster on the site, so a resolved one gets Stremio's own
-poster for that IMDb id. Opening one shows the normal details page, with this addon's subtitles
-wherever any of the three sites has one.
-
-| Row | Site page | Filter (genre dropdown) |
-|---|---|---|
-| **Malayalam Sub · New Releases** | `/new` | In theatres now, New on OTT, Coming to theatres, Malayalam films of the year |
-| **Malayalam Sub · Malayalam Films** | `/movies/malayalam` and its decade lists | Newest, Coming up, Most notable, or a decade (2020s … 1930s); search across all decades. With no filter: every Malayalam film, newest first |
-| **Malayalam Sub · Most Notable** | the "Most notable" shelf of `/movies/<language>` | Language (Malayalam by default) |
-| **Malayalam Sub · Films by Language** | `/movies/<language>/<decade>` | The 17 other languages (English by default), newest first |
-| **Malayalam Sub · Coming Soon** | `/soon` | — (subtitles the site is waiting to make) |
-
-Decade lists are read only as far as a page needs (a decade can hold 700+ films), so the first
-pages of a row stay quick; a Malayalam Films search reads all ten decade pages once, then serves
-from cache. The dropdowns (languages, decades, `/new`'s sections) are read from the site at startup.
-
-## Catalog rows (v5.3, Malayalam Sub rows v5.4–5.5)
+## Catalog rows (v5.3, Malayalam Sub rows v5.4)
 
 Besides subtitles, the addon now adds browsable rows to Stremio's Board / Discover page, so
 you can see what each site has translated without leaving Stremio. Every row is labelled with
@@ -88,7 +71,6 @@ the site it comes from:
 | **Malayalam Sub · Movies** | Its movies | Genre (read from the site at startup), search (title, original title, aliases) |
 | **Malayalam Sub · Series** | Its series | Genre, search |
 | **Malayalam Sub · Subtitles by Language** | Everything with a subtitle, by the film's language (English, Korean, Hindi…) | Language (genre dropdown) |
-| *(five film-database rows)* | See "Malayalam Sub's film database" above | |
 
 How it works:
 
