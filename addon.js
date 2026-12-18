@@ -33,11 +33,11 @@ const SOURCE_LABELS = {
 function buildManifest() {
   return {
     id: 'community.malayalamsubs.goat-moviemirror',
-    version: '5.4.0',
+    version: '5.5.0',
     name: 'Malayalam Subtitles (Team GOAT + Movie Mirror + Malayalam Sub)',
     description:
       'Unofficial addon for Team GOAT, Movie Mirror and Malayalam Sub (malayalamsub.com) Malayalam subtitles. ' +
-      'Also adds browsable catalog rows (latest releases, movies, series, genres, languages and festivals) from all three sites.',
+      'Also adds browsable catalog rows (latest releases, movies, series, genres, languages and festivals) from all three sites, and Malayalam Sub\'s film database (new releases, Malayalam films by decade, most notable, films by language, coming soon).',
     // Subtitles stay IMDb-only ("tt…"). Catalog items are resolved to IMDb
     // ids too; the few that can't be get an "mlsub:" id served by the meta
     // handler so they still open to a page with the site link.
