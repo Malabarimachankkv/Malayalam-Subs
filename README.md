@@ -1,8 +1,9 @@
-# Malayalam Subtitles — Stremio/Nuvio Addon (Team GOAT + Movie Mirror)
+# Malayalam Subtitles — Stremio/Nuvio Addon (Team GOAT + Movie Mirror + Malayalam Sub)
 
-A Stremio-protocol subtitle addon that pulls Malayalam subtitles from two community
-subtitle sites — [malayalamsubtitles.in](https://malayalamsubtitles.in) (Team GOAT) and
-[moviemirrorsubtitles.com](https://moviemirrorsubtitles.com) (Movie Mirror) — for movies and
+A Stremio-protocol subtitle addon that pulls Malayalam subtitles from three community
+subtitle sites — [malayalamsubtitles.in](https://malayalamsubtitles.in) (Team GOAT),
+[moviemirrorsubtitles.com](https://moviemirrorsubtitles.com) (Movie Mirror) and
+[malayalamsub.com](https://malayalamsub.com) (Malayalam Sub) — for movies and
 series, and serves them to any Stremio-compatible app, including Stremio itself and Nuvio.
 
 ## How it works
@@ -10,20 +11,43 @@ series, and serves them to any Stremio-compatible app, including Stremio itself 
 1. Stremio/Nuvio asks the addon for subtitles for an IMDb id (e.g. `tt6723592`).
 2. The addon resolves that id to a title/year via [Cinemeta](https://v3-cinemeta.strem.io)
    (the same public metadata service Stremio uses).
-3. It searches both sites in parallel for a matching release.
+3. It searches all three sites in parallel for a matching release.
 4. Whichever site has a match gets downloaded and, if zipped, unzipped in memory to pull out
    the actual `.srt`/`.vtt` file (players can't open `.zip` links directly). For a season
    bundled as one zip with a file per episode, it picks out the specific episode being played.
 5. It briefly caches those extracted files and serves them from its own `/sub/<key>.srt`
-   URL — so up to two Malayalam subtitle options can show up in the player's subtitle list,
+   URL — so several Malayalam subtitle options can show up in the player's subtitle list,
    each one clearly labeled with which site it came from ("Malayalam (Team GOAT)",
-   "Malayalam (Movie Mirror)"), so you can tell them apart and try another if one doesn't
+   "Malayalam (Movie Mirror)", "Malayalam (Malayalam Sub)"), so you can tell them apart and try another if one doesn't
    sync well.
 
 Nothing is permanently stored or redistributed — files are only held in memory briefly per
 request, same as a browser cache.
 
-## Catalog rows (v5.3)
+## Malayalam Sub (v5.4)
+
+[malayalamsub.com](https://malayalamsub.com) is the third source (`lib/malayalamsub.js`). It is a
+generated static site, so nothing is crawled page by page:
+
+- **Everything it has** is in one file, `/assets/catalog.js` (`window.MS_CATALOG`): slug, title,
+  Malayalam title, original title, aliases, year, source language, movie/series, date added,
+  genres and poster. Entries of kind `person` (its film database) and upcoming titles
+  (`u: "In theatres"`, no files) are skipped. It is re-read hourly, and once more on a miss.
+- **IMDb ids** come from each title's `/title/<slug>` page (the `/sub/` page has no IMDb link),
+  read for all ~30 titles at boot (6 at a time, cached 24h). Subtitle requests are matched by
+  exact IMDb id; a title with no IMDb link is matched by title/original title/alias (both
+  directions, year ±1 for movies), never one whose page links a different id.
+- **Files** are read from `/sub/<slug>`: every `data-dl` download button under
+  `/files/<slug>/`. A movie with several versions (e.g. Inception's "BluRay" and "PAL / 25 fps
+  release") shows each as its own entry, "Malayalam (Malayalam Sub · BluRay)", so the one that
+  syncs with the video can be picked. A series episode uses its own `SxxEyy` .srt, or is pulled
+  out of the season `.zip` when only that exists.
+- These lookups skip the B2 cache (the files are small static files on a CDN, and that cache
+  holds one file per source and title).
+- The site publishes its subtitles under **CC BY-SA 4.0**: every subtitle is labelled with the
+  site's name and every catalog row names the site, the licence and the release page.
+
+## Catalog rows (v5.3, Malayalam Sub rows v5.4)
 
 Besides subtitles, the addon now adds browsable rows to Stremio's Board / Discover page, so
 you can see what each site has translated without leaving Stremio. Every row is labelled with
@@ -38,6 +62,10 @@ the site it comes from:
 | **Movie Mirror · Latest Releases** | Everything on moviemirrorsubtitles.com, newest first | — |
 | **Movie Mirror · Movies** | The site's "Movies" category | Genre (the site's own categories: Thriller, GEM, Indian, IFFK, Oscar, …), search |
 | **Movie Mirror · Series** | The site's "Series" category | Genre, search |
+| **Malayalam Sub · Latest Releases** | Everything on malayalamsub.com with a subtitle, newest first | — |
+| **Malayalam Sub · Movies** | Its movies | Genre (read from the site at startup), search (title, original title, aliases) |
+| **Malayalam Sub · Series** | Its series | Genre, search |
+| **Malayalam Sub · By Language** | Everything, by the film's language (English, Korean, Hindi…) | Language (genre dropdown) |
 
 How it works:
 
@@ -172,5 +200,5 @@ refreshing quietly in the background every 12 hours.
   per-episode, so the addon searches for `"<Show Name> Season <N>"` and, if a zip with one
   file per episode comes back, picks out the specific episode being played.
 - Only Malayalam subtitles are returned, since that's the whole point of these sites.
-- This is an unofficial, personal-use integration with two free community subtitle sites —
+- This is an unofficial, personal-use integration with three free community subtitle sites —
   it doesn't scrape or redistribute anything they don't already serve publicly for free.

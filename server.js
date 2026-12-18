@@ -5,6 +5,7 @@ const { buildAddon } = require('./addon');
 const fileCache = require('./lib/fileCache');
 const moviemirror = require('./lib/moviemirror');
 const goat = require('./lib/goat');
+const malayalamsub = require('./lib/malayalamsub');
 const subtitleCache = require('./lib/subtitleCache');
 const pool = require('./lib/pool');
 const { searchTitles } = require('./lib/cinemeta');
@@ -28,6 +29,10 @@ moviemirror.getIndexNonBlocking();
 // Same idea for Team GOAT's /movies + /series listing (~50 small pages),
 // which backs the "Team GOAT · Movies/Series" catalog rows.
 goat.getSectionsNonBlocking();
+// malayalamsub.com: one catalog.js read, then each title's IMDb id from
+// its /title/ page (about 30 small pages), so subtitle lookups by IMDb id
+// are answered from memory.
+malayalamsub.getIndexNonBlocking();
 
 // Mounts /manifest.json, /catalog/*, /meta/*, /subtitles/*, etc. (the
 // standard Stremio addon protocol). buildAddon() is async because the

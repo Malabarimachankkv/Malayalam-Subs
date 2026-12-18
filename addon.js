@@ -2,6 +2,7 @@ const { addonBuilder } = require('stremio-addon-sdk');
 const { getMeta } = require('./lib/cinemeta');
 const goat = require('./lib/goat');
 const moviemirror = require('./lib/moviemirror');
+const malayalamsub = require('./lib/malayalamsub');
 const fileCache = require('./lib/fileCache');
 const pool = require('./lib/pool');
 const subtitleCache = require('./lib/subtitleCache');
@@ -22,6 +23,7 @@ const PUBLIC_URL = (
 const SOURCE_LABELS = {
   goat: 'Malayalam (Team GOAT)',
   moviemirror: 'Malayalam (Movie Mirror)',
+  malayalamsub: 'Malayalam (Malayalam Sub)',
   pool: 'Malayalam (Community Upload)',
 };
 
@@ -31,11 +33,11 @@ const SOURCE_LABELS = {
 function buildManifest() {
   return {
     id: 'community.malayalamsubs.goat-moviemirror',
-    version: '5.3.0',
-    name: 'Malayalam Subtitles (Team GOAT + Movie Mirror)',
+    version: '5.4.0',
+    name: 'Malayalam Subtitles (Team GOAT + Movie Mirror + Malayalam Sub)',
     description:
-      'Unofficial addon for Team GOAT and Movie Mirror Malayalam subtitles. ' +
-      'Also adds browsable catalog rows (latest releases, movies, series, genres and festivals) from both sites.',
+      'Unofficial addon for Team GOAT, Movie Mirror and Malayalam Sub (malayalamsub.com) Malayalam subtitles. ' +
+      'Also adds browsable catalog rows (latest releases, movies, series, genres, languages and festivals) from all three sites.',
     // Subtitles stay IMDb-only ("tt…"). Catalog items are resolved to IMDb
     // ids too; the few that can't be get an "mlsub:" id served by the meta
     // handler so they still open to a page with the site link.
@@ -157,6 +159,40 @@ function defineHandlers() {
 
       const subtitles = [];
 
+      // Started first so it runs alongside the two sources below.
+      // malayalamsub.com is looked up by IMDb id (its title pages carry the
+      // link), and can return several entries for one movie: the site offers
+      // each release's version (BluRay, 25 fps, WEB-DL...) as its own file,
+      // and listing them side by side lets the viewer pick the one that syncs.
+      // It skips the B2 cache: its files are small static .srt files on a CDN,
+      // and that cache keeps one file per source and title.
+      const malayalamsubTask = (async () => {
+        try {
+          const found = await malayalamsub.findSubtitles({ type, imdbId, title: meta.title, year: meta.year, season, episode });
+          const files = await Promise.all(
+            found.map((f) =>
+              malayalamsub.fetchSubtitleFile(f.url, f.episode).then(
+                (file) => ({ f, file }),
+                (err) => {
+                  console.error('malayalamsub download failed:', err.message);
+                  return null;
+                }
+              )
+            )
+          );
+          files.filter(Boolean).forEach(({ f, file }, i) => {
+            const key = fileCache.put(file);
+            subtitles.push({
+              id: `malayalamsub-${i}-${id}`,
+              url: `${PUBLIC_URL}/sub/${key}${file.ext}`,
+              lang: f.label ? `Malayalam (Malayalam Sub · ${f.label})` : SOURCE_LABELS.malayalamsub,
+            });
+          });
+        } catch (err) {
+          console.error('malayalamsub lookup failed:', err.message);
+        }
+      })();
+
       // For each source: check the B2 cache first. A hit means we already
       // scraped this exact title/episode before, so skip hitting the source
       // site entirely — faster for the user and lighter on the source sites.
@@ -207,6 +243,8 @@ function defineHandlers() {
           }
         })
       );
+
+      await malayalamsubTask;
 
       // Manually-uploaded fallback pool (B2-backed), checked by exact IMDb id
       // match. Disabled by default: an uploaded file skips the same-site
